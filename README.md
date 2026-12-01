@@ -9,7 +9,8 @@ This project introduces a Context-Aware Network Selection System that proactivel
 [watch the demo on youtube](https://youtu.be/zYqCfl24oJg)
 ## Podman Deployment Demonstration
 [watch the demo on youtube](https://youtu.be/AsjGI_re1xw)
-
+## Quorum-Gated Multi-Replica Failover & Zero-Drop Ingress Topology
+[watch the demo on youtube](https://youtu.be/Ml5egpx5rGw)
 
 1. Data Collection
 The system starts with historical/synthesized mobile network records containing device, geographical, temporal, carrier, and network-context information. The raw data is stored as CSV and processed using Pandas.
@@ -49,3 +50,24 @@ To bridge the gap toward enterprise-grade readiness, an advanced data synthesis 
 
  Podman Deployment Demonstration:-
 This repository serves as the live deployment demonstration for the Context-Aware Proactive Network Selection framework, showcasing a containerized, full-stack application built to optimize mobile Quality of Service (QoS) using machine learning metrics. To ensure optimal performance for the interactive web dashboard while maintaining data integrity, this demo utilizes a sampled version of the extended network telemetry dataset. The application features a dual-mode Flask API engineered to handle both real-time data sampling for rapid frontend streaming in "Live Telemetry" mode, and deep database queries for specific device IDs in "DB Query Search" mode. Built using Python, Flask, HTML, CSS, and JavaScript, the system ensures enterprise-grade security by being containerized with Podman within a Windows Subsystem for Linux (WSL2) environment, leveraging a rootless, daemonless architecture and isolated Linux IP resolution. While this repository is dedicated solely to the deployment and UI demonstration, the core Reinforcement Learning algorithms (A2C, DQN), comprehensive machine learning models, and the complete un-sampled dataset are maintained in a separate repository. A full video demonstration of the system and its Podman deployment can be viewed on YouTube at https://youtu.be/AsjGI_re1xw.
+
+
+
+# Quorum-Gated Multi-Replica Failover & Zero-Drop Ingress Topology
+
+## Overview
+Demonstrates a reverse-proxy ingress and containerized replica setup for Smart Network Selection, routing traffic with zero dropped requests while processing `200,000` rows across `23` columns into `replica_failover_trace.jsonl`.
+
+## Video Demo
+- YouTube Walkthrough: https://youtu.be/Ml5egpx5rGw
+
+## Network & Container Roles
+- `http://127.0.0.1:8080/` — Nginx reverse proxy front door (`quorum_nginx`) receiving requests and forwarding to the replica.
+- `10.89.0.1` and `10.89.0.3` — Internal Podman container/gateway network addresses used between `quorum_nginx` and `qos_replica_1`.
+- `qos_replica_1` — Containerized Flask service (`5001` inside Podman, mapped to `5011` on Windows) serving the interactive dashboard and handling requests with HTTP `200` status.
+
+## Verification Summary
+- Verified HTTP `200` responses in both `quorum_nginx` and `qos_replica_1` logs during execution.
+- Processed all `200,000` rows and `23` columns with `0` dropped requests into `replica_failover_trace.jsonl`.
+ingress_http_status: 200 and _ingress_attempts: 1 confirm that every row succeeded on its first pass through the Nginx ingress proxy (200 OK) with zero retries or dropped requests.<img width="1342" height="572" alt="image" src="https://github.com/user-attachments/assets/41641e69-9be3-4a19-9848-00fff77b5bf0" />
+
