@@ -11,7 +11,8 @@ This project introduces a Context-Aware Network Selection System that proactivel
 [watch the demo on youtube](https://youtu.be/AsjGI_re1xw)
 ## Quorum-Gated Multi-Replica Failover & Zero-Drop Ingress Topology
 [watch the demo on youtube](https://youtu.be/Ml5egpx5rGw)
-
+## Bounded Stream Broker — QoS Telemetry Ingestion Module
+[watch the demo on youtube](https://youtu.be/2BPsjztISrs)
 1. Data Collection
 The system starts with historical/synthesized mobile network records containing device, geographical, temporal, carrier, and network-context information. The raw data is stored as CSV and processed using Pandas.
 
@@ -71,3 +72,18 @@ Demonstrates a reverse-proxy ingress and containerized replica setup for Smart N
 - Processed all `200,000` rows and `23` columns with `0` dropped requests into `replica_failover_trace.jsonl`.
 ingress_http_status: 200 and _ingress_attempts: 1 confirm that every row succeeded on its first pass through the Nginx ingress proxy (200 OK) with zero retries or dropped requests.<img width="1342" height="572" alt="image" src="https://github.com/user-attachments/assets/41641e69-9be3-4a19-9848-00fff77b5bf0" />
 
+
+# Bounded Stream Broker — QoS Telemetry Ingestion Module
+
+## Overview
+Part of the **QoS Context-Aware Proactive Network Selection** project, this module focuses on reliable, bounded ingestion of high-volume mobile network telemetry (`200,000` rows, `23` features) into a reconciled JSONL stream.
+
+## Video Walkthrough
+* Demo Video: https://youtu.be/2BPsjztISrs
+
+## Key Engineering Highlights
+* **Containerized Service Layout:** Two-container architecture (`stream_broker` and `broker_nginx`) orchestrated with Podman on Windows/WSL2, using direct host port `5015` (mapped to container port `5005`) for broker API calls and port `8085` (mapped to container port `80`) for Nginx routing.
+* **Bounded Queue & Backpressure:** Enforces an in-memory queue cap (`MAX_QUEUE_SIZE = 8000`) with HTTP `429` backpressure handling and bounded client retries to prevent unbounded memory growth during bursts.
+* **Idempotency & Fault Isolation:** Attaches a canonical SHA-256 digest (`_idempotency_sha256`) per record to block duplicate writes on retries and routes undeliverable batches to a dead-letter queue (`dead_letter_queue.jsonl`).
+* **Verified Run Metrics:** Reconciled `200,000` unique rows (`23` columns) into `reconciled_stream_output.jsonl` with `0` dead-letter rows (`dead_letter_queue.jsonl` count = `0`) and `queue_depth = 0` upon completion.
+* <img width="1472" height="620" alt="image" src="https://github.com/user-attachments/assets/f6cfe68c-89fe-4c63-9234-a1e123a0f272" />
