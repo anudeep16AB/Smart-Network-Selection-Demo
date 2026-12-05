@@ -13,6 +13,8 @@ This project introduces a Context-Aware Network Selection System that proactivel
 [watch the demo on youtube](https://youtu.be/Ml5egpx5rGw)
 ## Bounded Stream Broker — QoS Telemetry Ingestion Module
 [watch the demo on youtube](https://youtu.be/2BPsjztISrs)
+## Coupled 6-Domain QoS Telemetry & Ledger Topology
+ [Watch on YouTube](https://youtu.be/_bI1McsR75M)
 1. Data Collection
 The system starts with historical/synthesized mobile network records containing device, geographical, temporal, carrier, and network-context information. The raw data is stored as CSV and processed using Pandas.
 
@@ -87,3 +89,67 @@ Part of the **QoS Context-Aware Proactive Network Selection** project, this modu
 * **Idempotency & Fault Isolation:** Attaches a canonical SHA-256 digest (`_idempotency_sha256`) per record to block duplicate writes on retries and routes undeliverable batches to a dead-letter queue (`dead_letter_queue.jsonl`).
 * **Verified Run Metrics:** Reconciled `200,000` unique rows (`23` columns) into `reconciled_stream_output.jsonl` with `0` dead-letter rows (`dead_letter_queue.jsonl` count = `0`) and `queue_depth = 0` upon completion.
 * <img width="1472" height="620" alt="image" src="https://github.com/user-attachments/assets/f6cfe68c-89fe-4c63-9234-a1e123a0f272" />
+
+
+
+## Coupled 6-Domain QoS Telemetry & Ledger Topology
+
+A deterministic ledger and observability prototype that evaluates network telemetry across six coupled domains: telecom slicing, usage billing and escrow (USD), sequential hash-chain and Merkle auditing, SLA and risk exposure, anomaly and dead-letter quarantine routing, and device mobility/energy coupling.
+
+## Video Walkthrough
+
+* **Demo & Audit Walkthrough:** [Watch on YouTube](https://youtu.be/_bI1McsR75M)
+
+## Coupled Domains & Capabilities
+
+* **Telecom Network Slicing:** Evaluates slice profiles (`URLLC`, `eMBB_HighBandwidth`, `eMBB_Standard`, `mMTC`), roaming status, reliability scores, and jitter loss.
+* **FinTech Usage Billing & Escrow (USD):** Computes gross usage charges, roaming surcharges, SLA penalty credits, escrow holdbacks, and net settled balances in USD with conservation checks.
+* **Accounting Hash Chain & Merkle Audit:** Computes entry hashes, sequential chain digests, chunk and global Merkle roots, Merkle inclusion proofs, and tamper verification.
+* **SLA Underwriting & Risk Exposure:** Combines mobility and battery energy stress to lift dynamic reliability floors and calculate risk-weighted exposure (USD).
+* **Anomaly & Dead-Letter Quarantine:** Flags rolling jitter spikes, handover flips, reliability-reward divergence, and late watermark arrivals, while routing out-of-bounds or invalid rows to dead-letter quarantine.
+* **Device Energy & Mobility Coupling:** Tracks energy cost proxies, per-device rolling state, sequence watermarks, checkpoint recovery, and compensating watermark adjustments.
+
+## Core Modules
+
+* `ledger_engine.py`: Streams telemetry in chunks, validates bounds, calculates settlements and risk/escrow metrics, maintains hash chains and Merkle roots, and generates outputs.
+* `ledger_invariants.py`: Enforces conservation checks, bounded idempotency tracking, and Merkle inclusion proof verification.
+* `test_ledger_invariants.py`: Runs automated tests for conservation, watermark adjustments, tamper detection, checkpoint-resume equivalence, Merkle proofs, and quarantine routing.
+* `policy_config.json`: Defines versioned policy tariffs, stress and SLA weights, watermark thresholds, input bounds, and canary policy overrides.
+* `live_topology_server.py`: Serves streaming rows, manifest data, telemetry reports, Merkle proofs, file artifacts, and SQLite audit queries over HTTP.
+* `topology_visualizer.html`: Provides the interactive 6-domain topology view, row scrubber/jump controls, metrics guide, and inspection modals.
+
+## Artifacts & Separate SQLite Audit 
+
+* **10 File Artifacts:**
+  * `cross_domain_ledger.jsonl`: Append-only settled row records containing policy metadata, financial fields (USD), anomaly flags, and entry/chain hashes.
+  * `anomaly_compliance_exceptions.jsonl`: Captures rows that trigger jitter spikes, handover flips, reliability-reward divergence, or late watermark flags.
+  * `reconciliation_adjustments.jsonl`: Appends compensating escrow and net settlement deltas (USD) for late high-jitter arrivals.
+  * `ledger_wal.jsonl`: Write-ahead log entries recording ordered row ingestion and idempotency metadata.
+  * `audit_chain_manifest.json`: Summarizes run metrics, policy weights, checkpoint counts, invariant status, and final chain/Merkle digests.
+  * `checkpoint_state.json`: Persists checkpointed row progress, chain state, device state snapshots, and cumulative totals for resumption.
+  * `run_telemetry_report.json`: Reports chunk processing and database commit times, latency percentiles, throughput, backpressure waits, lock retries, and quarantine counts.
+  * `policy_comparison_report.json`: Compares baseline policy results against canary policy overrides across SLA breaches, net settlement, escrow, and risk (USD).
+  * `domain_summary.csv`: Provides domain-level rollups and per-carrier settlement, risk, escrow, and anomaly summaries.
+  * `dead_letter_quarantine.jsonl`: Isolates telemetry rows that fail input validation bounds together with their quarantine reason codes.
+* **Separate SQLite Audit (`cross_domain_audit.db` / SQLite Audit View):** Stores database tables, checkpoints, fencing state, carrier reconciliation views, and conservation discrepancy checks separately from the 10 file artifacts.
+
+## Running & Verifying
+
+1. Run the test suite (`python .\test_ledger_invariants.py -v`).
+2. Run the engine with canary comparison (`python .\ledger_engine.py --compare-policy embedded`).
+3. Verify on-disk chain, Merkle, and conservation integrity (`python .\ledger_engine.py --verify`).
+4. Start the web server (`python .\live_topology_server.py`) and open the browser UI.
+   <img width="1475" height="881" alt="image" src="https://github.com/user-attachments/assets/fc885338-1626-4ada-bab5-9add774e8e4b" />
+   <img width="1467" height="935" alt="image" src="https://github.com/user-attachments/assets/352c6447-ed11-4c83-a12b-ddd895a4c5c5" />
+   <img width="1457" height="687" alt="image" src="https://github.com/user-attachments/assets/62b801c5-92e7-4c59-9c2d-66db4721a6dd" />
+   <img width="1462" height="635" alt="image" src="https://github.com/user-attachments/assets/684301c0-1b66-41fe-b7bd-ba30ce2ffb85" />
+   <img width="1457" height="720" alt="image" src="https://github.com/user-attachments/assets/08463072-f83c-4370-96ac-e5630bce3caf" />
+   <img width="1461" height="827" alt="image" src="https://github.com/user-attachments/assets/d86e0e13-12bc-4a27-a021-4bb47698c3bf" />
+
+
+   
+
+
+   
+
+
