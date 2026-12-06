@@ -1,5 +1,5 @@
 # CONTEXT-AWARE-PROACTIVE-NETWORK-SELECTION-A-REINFORCEMENT-LEARNING-FRAMEWORK-FOR-OPTIMISING-MOBILE
-This project introduces a Context-Aware Network Selection System that proactively  and intelligently suggests the best network to a user according to real-time contextual  information. 
+Proactive 5G carrier recommendation and verifiable 6-domain QoS settlement—engineered with PyTorch A2C, rootless Podman containers, quorum-gated Nginx failover, bounded stream brokering, and cryptographic Merkle auditing
 ## 🎥 Project Demo
 
 [Watch the Project Demo on YouTube](https://youtu.be/DWQ_oWB4xDI)
